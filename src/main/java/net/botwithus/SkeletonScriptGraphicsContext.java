@@ -8,6 +8,8 @@ import net.botwithus.rs3.script.ScriptGraphicsContext;
 public class SkeletonScriptGraphicsContext extends ScriptGraphicsContext {
 
     private SkeletonScript script;
+    private String minDialogueWaitInput = "30";
+    private String maxDialogueWaitInput = "60";
 
     public SkeletonScriptGraphicsContext(ScriptConsole scriptConsole, SkeletonScript script) {
         super(scriptConsole);
@@ -21,6 +23,41 @@ public class SkeletonScriptGraphicsContext extends ScriptGraphicsContext {
                 if (ImGui.BeginTabItem("Settings", ImGuiWindowFlag.None.getValue())) {
                     ImGui.Text("Welcome to my script!");
                     ImGui.Text("My scripts state is: " + script.getBotState());
+                    
+                    ImGui.Separator();
+                    ImGui.Text("Waiting Settings");
+                    
+                    if (ImGui.Button("Start")) {
+                        script.setBotState(SkeletonScript.BotState.DIALOGUE_CLICKING);
+                    }
+                    ImGui.SameLine();
+                    if (ImGui.Button("Stop")) {
+                        script.setBotState(SkeletonScript.BotState.IDLE);
+                    }
+                    
+                    ImGui.Separator();
+                    ImGui.Text("Min wait time (seconds):");
+                    minDialogueWaitInput = ImGui.InputText("##minDialogueWait", minDialogueWaitInput);
+                    
+                    ImGui.Text("Max wait time (seconds):");
+                    maxDialogueWaitInput = ImGui.InputText("##maxDialogueWait", maxDialogueWaitInput);
+                    
+                    if (ImGui.Button("Apply Wait Times")) {
+                        try {
+                            int minSeconds = Integer.parseInt(minDialogueWaitInput);
+                            int maxSeconds = Integer.parseInt(maxDialogueWaitInput);
+                            if (minSeconds > 0 && maxSeconds >= minSeconds) {
+                                script.setMinDialogueWaitTime(minSeconds * 1000);
+                                script.setMaxDialogueWaitTime(maxSeconds * 1000);
+                                script.println("Wait times updated: " + minSeconds + "s - " + maxSeconds + "s");
+                            } else {
+                                script.println("Invalid values: Min must be > 0 and Max must be >= Min");
+                            }
+                        } catch (NumberFormatException e) {
+                            script.println("Please enter valid numbers");
+                        }
+                    }
+                    
                     ImGui.EndTabItem();
                 }
                 if (ImGui.BeginTabItem("Other", ImGuiWindowFlag.None.getValue())) {
